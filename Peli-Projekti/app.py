@@ -1,116 +1,88 @@
-import json
-from pathlib import Path
-from threading import Lock
-from flask import Flask, jsonify, request, send_from_directory
+# Imports standard/third-party modules and defines project paths, Flask app, lock, and default leaderboard.
+import json  # JSON read/write
+from pathlib import Path  # File paths
+from threading import Lock  # Thread safety for file writes
+from flask import Flask, jsonify, request, send_from_directory  # Flask utilities
 
+# Project folders and leaderboard storage path
 BASE_DIR = Path(__file__).parent
 STATIC_DIR = BASE_DIR / "static"
 DATA_DIR = BASE_DIR / "data"
-MENU_CONFIG_FILE = DATA_DIR / "menu_config.json"
 LEADERBOARD_FILE = DATA_DIR / "leaderboard.json"
 
+# Creates a Flask app with static folder and URL path, and a lock for thread-safe JSON file access.
 app = Flask(__name__, static_folder="static", static_url_path="/static")
-_lock = Lock()
+_lock = Lock()  # Guards JSON reads/writes across threads
 
-DEFAULT_MENU_CONFIG = {
-    "game_name": "Pelin nimi",
-    "how_to_play": {
-        "title": "How to play",
-        "steps": [
-            "Click Play to start the game.",
-            "Click the left and right arrows to move between stages.",
-            "Reach the end screen to finish your run.",
-        ],
-    },
-}
-
-DEFAULT_LEADERBOARD = []
+DEFAULT_LEADERBOARD = []  # Fallback when leaderboard file is missing/empty
 
 
+# Defines _read_json and _write_json to safely read JSON with fallbacks and write UTF-8 JSON to disk.
 def _read_json(path: Path, default):
     if not path.exists():
-        return json.loads(json.dumps(default))
-    raw = path.read_text(encoding="utf-8").strip()
+        return json.loads(json.dumps(default))  # Fresh default copy
+    raw = path.read_text(encoding="utf-8").strip() # Read file and strip whitespace
+    
     if not raw:
-        return json.loads(json.dumps(default))
-    return json.loads(raw)
+        return json.loads(json.dumps(default)) # Fresh default copy for empty file
+    return json.loads(raw) # Return parsed JSON
 
-
-def _write_json(path: Path, payload) -> None:
-    DATA_DIR.mkdir(parents=True, exist_ok=True)
-    path.write_text(
-        json.dumps(payload, ensure_ascii=False, indent=2),
+def _write_json(path: Path, payload) -> None: # Write JSON to file with UTF-8 encoding.
+    DATA_DIR.mkdir(parents=True, exist_ok=True)  # Ensure data/ exists
+    path.write_text( # Write JSON to leaderboard file. 
+        json.dumps(payload, ensure_ascii=False, indent=2),  # Keep UTF-8 chars and non english letters readable
         encoding="utf-8",
     )
 
 
+# Serves the frontend entry HTML, menu CSS stylesheet, and image assets from static/.
 @app.get("/")
 def serve_menu():
-    return send_from_directory(STATIC_DIR, "index.html")
-
+    return send_from_directory(STATIC_DIR, "index.html")  # Main game page
 
 @app.get("/menu.css")
 def serve_menu_css():
-    return send_from_directory(STATIC_DIR, "menu.css")
+    return send_from_directory(STATIC_DIR, "menu.css")  # Menu stylesheet
 
-@app.get("/img/<path:filename>")
+@app.get("/img/<path:filename>") # Serves requested image with matching filename from static/img/ directory.
 def serve_img(filename: str):
-    return send_from_directory(STATIC_DIR / "img", filename)
+    return send_from_directory(STATIC_DIR / "img", filename)  # Serve images from static/img
 
 
-@app.get("/api/menu")
-def get_menu_data():
-    with _lock:
-        if not MENU_CONFIG_FILE.exists():
-            config = json.loads(json.dumps(DEFAULT_MENU_CONFIG))
-            _write_json(MENU_CONFIG_FILE, config)
-        else:
-            config = _read_json(MENU_CONFIG_FILE, DEFAULT_MENU_CONFIG)
 
-        leaderboard = _read_json(LEADERBOARD_FILE, DEFAULT_LEADERBOARD)
-        return jsonify({
-            "game_name": config.get("game_name", "Pelin nimi"),
-            "how_to_play": config.get("how_to_play", DEFAULT_MENU_CONFIG["how_to_play"]),
-            "leaderboard": leaderboard,
-        }), 200
-
-
-@app.get("/api/how-to-play")
-def get_how_to_play():
-    with _lock:
-        config = _read_json(MENU_CONFIG_FILE, DEFAULT_MENU_CONFIG)
-        return jsonify(config.get("how_to_play", DEFAULT_MENU_CONFIG["how_to_play"])), 200
-
-
-@app.get("/api/leaderboard")
+@app.get("/api/leaderboard") # Returns the current leaderboard entries as JSON for frontend
 def get_leaderboard():
-    with _lock:
-        return jsonify({"entries": _read_json(LEADERBOARD_FILE, DEFAULT_LEADERBOARD)}), 200
+    with _lock: # Guard JSON read with lock for thread safety
+        return jsonify({"entries": _read_json(LEADERBOARD_FILE, DEFAULT_LEADERBOARD)}), 200 # Return leaderboard entries as JSON
 
 
 @app.post("/api/leaderboard")
-def add_leaderboard_entry():
-    payload = request.get_json(silent=True)
-    if not isinstance(payload, dict):
-        return jsonify({"error": "Invalid JSON body"}), 400
+def add_leaderboard_entry(): # Adds a new leaderboard entry, validating input and updating the leaderboard file.
+    payload = request.get_json(silent=True)  # Get JSON payload from request, returning None for invalid JSON
 
-    player = str(payload.get("player", "")).strip()
-    score = payload.get("score")
-
-    if not player or len(player) > 30:
-        return jsonify({"error": "player must be 1 to 30 characters"}), 400
-    if not isinstance(score, int) or isinstance(score, bool) or score < 0:
-        return jsonify({"error": "score must be a non-negative integer"}), 400
-
-    with _lock:
-        entries = _read_json(LEADERBOARD_FILE, DEFAULT_LEADERBOARD)
-        entries.append({"player": player, "score": score})
-        entries.sort(key=lambda item: item["score"], reverse=True)
-        top_entries = entries[:10]
-        _write_json(LEADERBOARD_FILE, top_entries)
-
-    return jsonify({"entries": top_entries}), 201
+    if not isinstance(payload, dict): # Check if the payload is a dictionary
+        return jsonify({"error": "Invalid JSON body"}), 400 # Return error for invalid JSON
 
 
+    player = str(payload.get("player", "")).strip() # Get player name and strip whitespace
+    score = payload.get("score") # Get score from payload
+
+    if not player or len(player) > 30: # Reject empty or too long player names
+        return jsonify({"error": "player must be 1 to 30 characters"}), 400 # Return error for invalid player name
+    
+    if not isinstance(score, int) or isinstance(score, bool) or score < 0: # Reject bools since bool is a subclass of int in Python
+        return jsonify({"error": "score must be a non-negative integer"}), 400 # Return error for invalid score
+
+    with _lock: # Guard JSON read/write with lock for thread safety
+        entries = _read_json(LEADERBOARD_FILE, DEFAULT_LEADERBOARD) # Read current leaderboard entries
+        entries.append({"player": player, "score": score}) # Add new entry to leaderboard
+        entries.sort(key=lambda item: item["score"], reverse=True) # Sort entries by score in descending order
+        top_entries = entries[:10] # Keep only the top 10 entries
+        _write_json(LEADERBOARD_FILE, top_entries) # Write updated leaderboard back to file
+
+    return jsonify({"entries": top_entries}), 201 # Return the updated leaderboard entries as JSON with 201 Created status
+
+
+# Starts the local Flask development server when app.py is run directly.
 if __name__ == "__main__":
-    app.run(host="127.0.0.1", port=5000, debug=True)
+    app.run(host="127.0.0.1", port=5000, debug=True)  # Local dev server
