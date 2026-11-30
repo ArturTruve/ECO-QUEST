@@ -7,9 +7,25 @@
     <link rel="stylesheet" href="menu.css" />
   </head>
   <body>
-    <img id="GameName" src="img/Logo.png" alt="logo" />
-    <button id="start">Play</button>
-    <button id="HowToPlay">How to play</button>
-    <button id="leaderboard">Leaderboard</button>
+    <div id="menu">
+      <img id="GameName" src="img/Logo.png" alt="logo" />
+      <button id="playButton">Play</button>
+      <button id="HowToPlay">How to play</button>
+      <button id="leaderboard">Leaderboard</button>
+    </div>
+
+    <div id="gameScreen" hidden>
+      <p id="score">Pisteet: 0</p>
+
+      <button id="npcButton">Puhu NPC:lle</button>
+      <p id="npcText"></p>
+
+      <p id="question"></p>
+      <input type="text" id="answer" placeholder="Vastauksesi" />
+      <button id="send">Lähetä</button>
+      <p id="result"></p>
+    </div>
+
+    <script src="script.js"></script>
   </body>
 </html>
