@@ -1,0 +1,123 @@
+'use strict';
+
+
+let score=0;
+let questionNPC = [];
+let questionIsOpen=false;
+let playerPosition=35;
+let randomNumber=0;
+let questionCount=0;
+
+
+const playerName='Player'
+const pointsPerAnswer=5;
+
+//Kysymykset
+const question = [
+    'Kysymys1',
+    'Kysymys2',
+    'Kysymys3',
+    'Kysymys4',
+    'Kysymys5',
+];
+
+//vastaukset
+const answer =[
+    'Vastaus1',
+    'Vastaus2',
+    'Vastaus3',
+    'Vastaus4',
+    'Vastaus5',
+];
+
+
+function startGame() {
+    score = 0;
+    questionCount=0;
+    questionIsOpen=false;
+
+    document.querySelector('#score').innerText='Pisteet: 0';
+    document.querySelector('#question').innerText='';
+    document.querySelector('#result').innerText='';
+    document.querySelector('#npcText').innerText='';
+
+}
+
+//Play-button
+document.querySelector('#playButton').addEventListener('click', function() {
+
+    document.querySelector('#menu').hidden=true
+    document.querySelector('#gameScreen').hidden=false
+
+    startGame();
+});
+
+
+document.querySelector('#npcButton').addEventListener('click', function(){
+    
+    if(questionIsOpen===false && questionCount<5) {
+        
+        document.querySelector('#npcText').innerText='Hei! Haluatko vastata kysymyksen?'
+        
+        newQuestion();
+    }
+});
+
+//Arvotaan uusi kysymys pelaajalle
+function newQuestion() {
+
+    if(questionCount===5) {
+        questionIsOpen=false;
+        alert('Peli päättyi! Sait ' + score + 'pistettä.');
+        return;
+    }
+    
+    randomNumber=Math.random()*question.length;
+    //arpoo yhden kysymyksen viidestä ja muuttaa desimaaliluku kokonaisluvuksi
+    if(randomNumber<1) {
+        randomNumber=0; 
+    }else if (randomNumber<2){
+        randomNumber=1;
+    } else if(randomNumber<3){
+        randomNumber=2;
+    }else if(randomNumber<4){
+        randomNumber=3;
+    }else{
+        randomNumber=4;
+    }
+
+    document.querySelector('#question').innerText=question[randomNumber];
+    
+    document.querySelector('#answer').value='';
+    
+    document.querySelector('#result').innerText='';
+
+    questionIsOpen=true;
+}
+
+//Katsotaan menikö kysymys oikein, jos ei niin meni väärin.
+document.querySelector('#send').addEventListener('click', function() {
+    if (questionIsOpen===false) {
+        return;
+    }
+    const playerAnswer=document.querySelector('#answer').value;
+    if(playerAnswer===answer[randomNumber]) {
+        document.querySelector('#result').innerText='Vastasit oikein!';
+        score=score+pointsPerAnswer; 
+    }else{
+        document.querySelector('#result').innerText='Vastasit väärin!';
+    }
+    questionCount=questionCount+1;
+
+    document.querySelector('#score').innerHTML='Pisteet: ' + score;
+
+    questionIsOpen=false;
+
+    if(questionCount===5) {
+        newQuestion();
+    }
+});
+
+console.log('Peli alkaa!');
+console.log('Pelaaja:' + playerName);
+console.log('Pisteet:' + score);
