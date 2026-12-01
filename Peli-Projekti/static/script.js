@@ -81,7 +81,6 @@ document.querySelector('#playButton').addEventListener('click', function() {
 });
 
 //"How to play" button
-<<<<<<< HEAD
 
 document.querySelector('#HowToPlay').addEventListener('click', function() {
     document.querySelector('#menu').hidden = true;
@@ -98,8 +97,6 @@ document.querySelector('#backToMenu').addEventListener('click', function() {
     document.body.classList.remove('how-bg');
 });
 
-=======
->>>>>>> 4bf0981 (JS Bug fixes)
 
 document.querySelector('#HowToPlay').addEventListener('click', function() {
     document.querySelector('#menu').hidden = true;
