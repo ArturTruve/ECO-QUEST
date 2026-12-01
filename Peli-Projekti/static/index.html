@@ -38,6 +38,25 @@
       <button id="backToMenu">Back to menu</button>
     </div>
 
+    <div id="leaderboardScreen" hidden>
+      <button id="leaderboardBack">Back to menu</button>
+
+      <div id="leaderboardBox">
+        <h2>Leaderboard</h2>
+        <table id="leaderboardTable">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Player</th>
+              <th>Points</th>
+            </tr>
+          </thead>
+          <tbody id="leaderboardBody"></tbody>
+        </table>
+        <p id="leaderboardEmpty" hidden>No scores yet. Be the first!</p>
+      </div>
+    </div>
+
     <script src="/static/script.js" defer></script>
   </body>
 </html>
