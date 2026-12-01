@@ -77,6 +77,23 @@ document.querySelector('#playButton').addEventListener('click', function() {
     startGame();
 });
 
+//"How to play" button
+
+document.querySelector('#HowToPlay').addEventListener('click', function() {
+    document.querySelector('#menu').hidden = true;
+    document.querySelector('#howToPlayScreen').hidden = false;
+
+    document.body.classList.add('how-bg');
+});
+
+//Back to menu
+document.querySelector('#backToMenu').addEventListener('click', function() {
+    document.querySelector('#howToPlayScreen').hidden = true;
+    document.querySelector('#menu').hidden = false;
+
+    document.body.classList.remove('how-bg');
+});
+
 
 document.querySelector('#npcButton').addEventListener('click', function(){
     
