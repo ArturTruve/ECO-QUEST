@@ -49,6 +49,8 @@ document.querySelector('#playButton').addEventListener('click', function() {
     document.querySelector('#menu').hidden=true
     document.querySelector('#gameScreen').hidden=false
 
+    document.body.classList.add('game-bg');
+
     startGame();
 });
 
