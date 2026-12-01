@@ -2,12 +2,33 @@
 
 
 let score=0;
+let questionNPC = [];
 let questionIsOpen=false;
+let playerPosition=35;
 let randomNumber=0;
 let questionCount=0;
-let playerName = '';
+
 
 const pointsPerAnswer=5;
+
+//Flaskin tarkistus ennen JSONIN tallentamista
+function saveScore() {
+    const playerName=document.querySelector('#playerName').value;
+
+    const data = {
+        player:playerName,
+        score: score
+    };
+
+    fetch('/api/leaderboard', {
+        method:'POST',
+        headers: {
+            'Content-Type':'application/json'
+        },
+        body:JSON.stringify(data)
+    });
+}
+
 
 //Kysymykset
 const question = [
@@ -27,23 +48,7 @@ const answer =[
     'Vastaus5',
 ];
 
-//Flaskin tarkistus ennen JSONIN tallentamista
-function saveScore() {
-    const data = {
-        player:playerName,
-        score: score
-    };
 
-    fetch('/api/leaderboard', {
-        method:'POST',
-        headers: {
-            'Content-Type':'application/json'
-        },
-        body:JSON.stringify(data)
-    });
-}
-
-//GAME-START
 function startGame() {
     score = 0;
     questionCount=0;
@@ -54,24 +59,16 @@ function startGame() {
     document.querySelector('#result').innerText='';
     document.querySelector('#npcText').innerText='';
 
-    //game-button
-    document.querySelector('#npcButton').hidden = false;
-    document.querySelector('#answer').hidden = false;
-    document.querySelector('#send').hidden = false;
-    document.querySelector('#result').hidden = false;
-
 }
 
 //Play-button
 document.querySelector('#playButton').addEventListener('click', function() {
-    
-    playerName=prompt('Pelaajan nimi:')
+    const playerName=prompt('Pelaajan nimi:')
 
     if (playerName===null || playerName==='') {
         alert('Kirjoita pelaajan nimi')
         return;
     }
-
     document.querySelector('#menu').hidden=true
     document.querySelector('#gameScreen').hidden=false
 
@@ -81,7 +78,6 @@ document.querySelector('#playButton').addEventListener('click', function() {
 });
 
 //"How to play" button
-<<<<<<< HEAD
 
 document.querySelector('#HowToPlay').addEventListener('click', function() {
     document.querySelector('#menu').hidden = true;
@@ -98,25 +94,7 @@ document.querySelector('#backToMenu').addEventListener('click', function() {
     document.body.classList.remove('how-bg');
 });
 
-=======
->>>>>>> 4bf0981 (JS Bug fixes)
 
-document.querySelector('#HowToPlay').addEventListener('click', function() {
-    document.querySelector('#menu').hidden = true;
-    document.querySelector('#howToPlayScreen').hidden = false;
-
-    document.body.classList.add('how-bg');
-});
-
-//Back to menu
-document.querySelector('#backToMenu').addEventListener('click', function() {
-    document.querySelector('#howToPlayScreen').hidden = true;
-    document.querySelector('#menu').hidden = false;
-
-    document.body.classList.remove('how-bg');
-});
-
-//NPC-Button
 document.querySelector('#npcButton').addEventListener('click', function(){
     
     if(questionIsOpen===false && questionCount<5) {
@@ -129,8 +107,15 @@ document.querySelector('#npcButton').addEventListener('click', function(){
 
 //Arvotaan uusi kysymys pelaajalle
 function newQuestion() {
-    randomNumber=Math.random()*question.length;
 
+    if(questionCount===5) {
+        questionIsOpen=false;
+        saveScore();
+        alert('Peli päättyi! Sait' + score + ' pistettä!');
+        return;
+}
+    
+    randomNumber=Math.random()*question.length;
     //arpoo yhden kysymyksen viidestä ja muuttaa desimaaliluku kokonaisluvuksi
     if(randomNumber<1) {
         randomNumber=0; 
@@ -172,19 +157,7 @@ document.querySelector('#send').addEventListener('click', function() {
     questionIsOpen=false;
 
     if(questionCount===5) {
-
-        saveScore();
-
-        document.querySelector('#npcText').innerText = 'Kiitos pelaamisesta!';
-
-        document.querySelector('#question').innerText = '';
-
-        document.querySelector('#result').innerText = 'Peli päättyi! Sait ' + score + ' pistettä!';
-
-        // BUTTON-HIDDEN
-        document.querySelector('#npcButton').hidden = true;
-        document.querySelector('#answer').hidden = true;
-        document.querySelector('#send').hidden = true;
+        newQuestion();
     }
 });
 
