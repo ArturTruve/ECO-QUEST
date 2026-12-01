@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ECO GUEST</title>
+    <link rel="stylesheet" href="static/menu.css" />
+  </head>
+
+  <body>
+    <div id="menu">
+      <img id="GameName" src="img/Logo.png" alt="logo" />
+
+      <button id="playButton">Play</button>
+      <button id="HowToPlay">How to play</button>
+      <button id="leaderboard">Leaderboard</button>
+    </div>
+
+    <div id="gameScreen" hidden>
+      <p id="score">Points: 0</p>
+
+      <button id="npcButton">Speak to NPC</button>
+
+      <div id="speechBubble">
+        <p id="npcText"></p>
+        <p id="question"></p>
+      </div>
+
+      <div>
+        <input type="text" id="answer" placeholder="Vastauksesi" />
+        <button id="send">Send</button>
+      </div>
+
+      <p id="result"></p>
+    </div>
+
+    <div id="howToPlayScreen" hidden>
+      <button id="backToMenu">Back to menu</button>
+    </div>
+
+    <script src="/static/script.js" defer></script>
+  </body>
+</html>
