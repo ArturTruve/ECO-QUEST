@@ -9,8 +9,26 @@ let randomNumber=0;
 let questionCount=0;
 
 
-const playerName='Player'
 const pointsPerAnswer=5;
+
+//Flaskin tarkistus ennen JSONIN tallentamista
+function saveScore() {
+    const playerName=document.querySelector('#playerName').value;
+
+    const data = {
+        player:playerName,
+        score: score
+    };
+
+    fetch('/api/leaderboard', {
+        method:'POST',
+        headers: {
+            'Content-Type':'application/json'
+        },
+        body:JSON.stringify(data)
+    });
+}
+
 
 //Kysymykset
 const question = [
@@ -45,7 +63,12 @@ function startGame() {
 
 //Play-button
 document.querySelector('#playButton').addEventListener('click', function() {
+    const playerName=prompt('Pelaajan nimi:')
 
+    if (playerName===null || playerName==='') {
+        alert('Kirjoita pelaajan nimi')
+        return;
+    }
     document.querySelector('#menu').hidden=true
     document.querySelector('#gameScreen').hidden=false
 
@@ -70,9 +93,10 @@ function newQuestion() {
 
     if(questionCount===5) {
         questionIsOpen=false;
-        alert('Peli päättyi! Sait ' + score + 'pistettä.');
+        saveScore();
+        alert('Peli päättyi! Sait' + score + ' pistettä!');
         return;
-    }
+}
     
     randomNumber=Math.random()*question.length;
     //arpoo yhden kysymyksen viidestä ja muuttaa desimaaliluku kokonaisluvuksi
@@ -121,5 +145,4 @@ document.querySelector('#send').addEventListener('click', function() {
 });
 
 console.log('Peli alkaa!');
-console.log('Pelaaja:' + playerName);
 console.log('Pisteet:' + score);
