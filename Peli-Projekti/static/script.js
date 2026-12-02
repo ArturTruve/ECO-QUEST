@@ -92,12 +92,17 @@ document.querySelector('#HowToPlay').addEventListener('click', function() {
 //Back to menu
 document.querySelector('#backToMenu').addEventListener('click', function() {
     document.querySelector('#howToPlayScreen').hidden = true;
-    document.querySelector('#gameScreen').hidden = true;
     document.querySelector('#menu').hidden = false;
 
     document.body.classList.remove('how-bg');
 });
 
+document.querySelector('#backToMenuGs').addEventListener('click', function() {
+    document.querySelector('#gameScreen').hidden = true;
+    document.querySelector('#menu').hidden = false;
+
+    document.body.classList.remove('game-bg');
+});   
 
 document.querySelector('#HowToPlay').addEventListener('click', function() {
     document.querySelector('#menu').hidden = true;
