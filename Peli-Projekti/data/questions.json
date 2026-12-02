@@ -1,0 +1,27 @@
+[
+  {
+    "question": "Mikä on Suomen pääkaupunki?",
+    "options": ["Helsinki", "Tampere", "Turku"],
+    "correct": "Helsinki"
+  },
+  {
+    "question": "Kuinka monta päivää on karkausvuodessa?",
+    "options": ["364", "365", "366"],
+    "correct": "366"
+  },
+  {
+    "question": "Mikä planeetta on lähimpänä Aurinkoa?",
+    "options": ["Venus", "Merkurius", "Mars"],
+    "correct": "Merkurius"
+  },
+  {
+    "question": "Mikä kieli toimii selaimessa yhdessä HTML:n ja CSS:n kanssa?",
+    "options": ["Python", "JavaScript", "C++"],
+    "correct": "JavaScript"
+  },
+  {
+    "question": "Mikä on veden kemiallinen kaava?",
+    "options": ["CO2", "H2O", "O2"],
+    "correct": "H2O"
+  }
+]
