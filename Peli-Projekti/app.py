@@ -9,12 +9,14 @@ BASE_DIR = Path(__file__).parent
 STATIC_DIR = BASE_DIR / "static"
 DATA_DIR = BASE_DIR / "data"
 LEADERBOARD_FILE = DATA_DIR / "leaderboard.json"
+QUESTIONS_FILE = DATA_DIR / "questions.json"
+DEFAULT_QUESTIONS = []
+DEFAULT_LEADERBOARD = []
 
 # Creates a Flask app with static folder and URL path, and a lock for thread-safe JSON file access.
 app = Flask(__name__, static_folder="static", static_url_path="/static")
 _lock = Lock()  # Guards JSON reads/writes across threads
 
-DEFAULT_LEADERBOARD = []  # Fallback when leaderboard file is missing/empty
 
 
 # Defines _read_json and _write_json to safely read JSON with fallbacks and write UTF-8 JSON to disk.
@@ -34,6 +36,11 @@ def _write_json(path: Path, payload) -> None: # Write JSON to file with UTF-8 en
         encoding="utf-8",
     )
 
+def _get_questions() -> list[dict]: # Returns the list of questions from questions.json.
+    with _lock:
+        data = _read_json(QUESTIONS_FILE, DEFAULT_QUESTIONS)
+    return data if isinstance(data, list) else []
+
 
 # Serves the frontend entry HTML, menu CSS stylesheet, and image assets from static/.
 @app.get("/")
@@ -47,6 +54,46 @@ def serve_menu_css():
 @app.get("/img/<path:filename>") # Serves requested image with matching filename from static/img/ directory.
 def serve_img(filename: str):
     return send_from_directory(STATIC_DIR / "img", filename)  # Serve images from static/img
+
+
+@app.get("/api/question/<int:step>") # Returns the question and options for the given step as JSON to frontend.
+def get_question(step: int):
+    questions = _get_questions() # Get the list of questions from questions.json
+    if step < 0 or step >= len(questions):
+        return jsonify({"error": "Invalid question step"}), 404
+
+    item = questions[step] # Get the question item for the given step
+    return jsonify({
+        "step": step,
+        "total": len(questions),
+        "question": item.get("question", ""),
+        "options": item.get("options", []),
+    }), 200 # Return question and options as JSON.
+
+
+@app.post("/api/answer") # Checks the answer for the given step and returns whether it is correct along with points awarded.
+def check_answer():
+    payload = request.get_json(silent=True)
+    if not isinstance(payload, dict):
+        return jsonify({"error": "Invalid JSON body"}), 400
+
+    # Extracts step and choice from the payload, validates them, and checks if the answer is correct.
+    step = payload.get("step")
+    choice = str(payload.get("choice", "")).strip()
+    questions = _get_questions()
+
+    if not isinstance(step, int) or isinstance(step, bool) or step < 0 or step >= len(questions):
+        return jsonify({"error": "Invalid question step"}), 400
+
+    # Validates the choice against the available options for the question.
+    expected = str(questions[step].get("correct", "")).strip()
+    is_correct = choice == expected
+
+    # Returns whether the answer is correct and the points awarded (5 for correct, 0 for incorrect).
+    return jsonify({
+        "correct": is_correct,
+        "points": 5 if is_correct else 0,
+    }), 200
 
 
 
