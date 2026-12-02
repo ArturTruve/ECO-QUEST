@@ -131,8 +131,8 @@ body.how-bg {
 
 #score {
     position: fixed;
-    top: 20px;
-    left: 20px;
+    top: 5px;
+    right: 20px;
     font-size: 24px;
     font-weight: bold;
     color: white;
@@ -140,6 +140,21 @@ body.how-bg {
     padding: 12px 20px;
     border-radius: 10px;
    
+}
+
+#restart {
+    position: fixed;
+    top: 20px;
+    left: 155px;
+    color: white;
+    background: linear-gradient(135deg, #22c55e, #15803d);
+    border: 2px solid rgba(255, 255, 255, 0.2);
+    border-radius: 14px;
+    cursor: pointer;
+    box-shadow: 0 6px 15px rgba(0, 0, 0, 0.3);
+    transition: all 0.25s ease;
+    padding: 15px;
+    font-weight: bold;
 }
 
 /* Vastauskenttä */
