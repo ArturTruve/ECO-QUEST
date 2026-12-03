@@ -213,6 +213,13 @@ body.how-bg {
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
 }
 
+#vaihtoehdot {
+    display: flex;
+    justify-content: center; 
+    align-items: center;     
+    min-height: 100vh;
+}
+
 /* Puhekupla */
 
 #speechBubble {
@@ -354,5 +361,52 @@ body.how-bg {
 #backToMenu:active {
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
 }
+
+
+/* Vastausvaihtoehdot */
+#answerSection {
+    position: fixed;
+    top: 38%;
+    left: 38%;
+    transform: translateX(-50%);
+    width: 420px;
+    max-width: 85%;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+#answerSection[hidden] {
+    display: none;
+}
+
+.option {
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    padding: 16px 22px;
+    font-size: 18px;
+    font-weight: bold;
+    color: white;
+    background: linear-gradient(135deg, #22c55e, #15803d);
+    border: 2px solid rgba(255, 255, 255, 0.2);
+    border-radius: 14px;
+    cursor: pointer;
+    box-shadow: 0 6px 15px rgba(0, 0, 0, 0.3);
+    transition: all 0.25s ease;
+}
+
+.option:hover {
+    transform: scale(1.04);
+    background: linear-gradient(135deg, #4ade80, #16a34a);
+    box-shadow: 0 0 20px rgba(34, 197, 94, 0.7);
+}
+
+
+
+
+
+
+
 
 
