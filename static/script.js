@@ -3,19 +3,21 @@
 
 let score=0;
 let questionIsOpen=false;
+let currentStep = 0;
 let randomNumber=0;
 let questionCount=0;
 let playerName = '';
 
+const totalQuestionsToPlay = 5;
 
 //Flaskin tarkistus ennen JSONIN tallentamista
-function saveScore() {
+async function saveScore() {
     const data = {
         player:playerName,
         score: score
     };
 
-    fetch('/api/leaderboard', {
+    await fetch('/api/leaderboard', {
         method:'POST',
         headers: {
             'Content-Type':'application/json'
@@ -27,19 +29,23 @@ function saveScore() {
 //GAME-START
 function startGame() {
     score = 0;
-    questionCount=0;
-    questionIsOpen=false;
+    currentStep = 0;
+    questionCount = 0;
+    questionIsOpen = false;
 
-    document.querySelector('#score').innerText='Pisteet: 0';
-    document.querySelector('#question').innerText='';
-    document.querySelector('#result').innerText='';
-    document.querySelector('#npcText').innerText='';
+    document.querySelector('#score').innerText = 'Points: 0';
+    document.querySelector('#question').innerText = '';
+    document.querySelector('#result').innerText = '';
+    document.querySelector('#npcText').innerText = '';
 
-    //game-button
     document.querySelector('#npcButton').hidden = false;
-    document.querySelector('#answerSection').hidden = true;
+    document.querySelector('#answerSection').hidden = false;
     document.querySelector('#result').hidden = false;
 
+    document.querySelectorAll('.option').forEach(function(btn) {
+        btn.innerText = '';
+        btn.disabled = true;
+    });
 }
 
 //Play-button
@@ -97,78 +103,84 @@ document.querySelector('#npcButton').addEventListener('click', function(){
 });
 
 //Arvotaan uusi kysymys pelaajalle
-function newQuestion() {
+async function newQuestion() {
+    const response = await fetch(`/api/question/${currentStep}`);
+    const data = await response.json();
 
-    randomNumber = questionCount;
+    if (!response.ok) {
+        document.querySelector('#result').innerText = data.error || 'Question could not be loaded.';
+        return;
+    }
 
-    fetch('/api/question/' + randomNumber)
-    .then(function(response) {
-        return response.json();
-    })
-    .then(function(data) {
+    document.querySelector('#question').innerText = data.question;
+    document.querySelector('#result').innerText = '';
 
-        document.querySelector('#question').innerText = data.question;
-
-        const buttons = document.querySelectorAll('.option');
-
-        buttons[0].innerText = data.options[0];
-        buttons[1].innerText = data.options[1];
-        buttons[2].innerText = data.options[2];
-
-        document.querySelector('#answerSection').hidden = false;
-
-        questionIsOpen = true;
+    document.querySelectorAll('.option').forEach(function(button, index) {
+        if (index < data.options.length) {
+            button.innerText = data.options[index];
+            button.hidden = false;
+            button.disabled = false;
+        } else {
+            button.innerText = '';
+            button.hidden = true;
+            button.disabled = true;
+        }
     });
+
+    questionIsOpen = true;
 }
 
 document.querySelectorAll('.option').forEach(function(button) {
-
-    button.addEventListener('click', function() {
-
-        if (questionIsOpen === false) {
+    button.addEventListener('click', async function() {
+        if (questionIsOpen === false || button.disabled) {
             return;
         }
 
         questionIsOpen = false;
+        document.querySelectorAll('.option').forEach(function(btn) {
+            btn.disabled = true;
+        });
 
-        const data = {
-            step: randomNumber,
-            choice: button.innerText
-        };
+        const choiceIndex = Number(button.dataset.index);
 
-        fetch('/api/answer', {
+        const response = await fetch('/api/answer', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json'
             },
-            body: JSON.stringify(data)
-        })
-        .then(function(response) {
-            return response.json();
-        })
-        .then(function(result) {
-
-            if (result.correct === true) {
-                document.querySelector('#result').innerText = 'Correct answer!';
-            } else {
-                document.querySelector('#result').innerText = 'Incorrect answer!';
-            }
-
-            score = score + result.points;
-            questionCount = questionCount + 1;
-
-            document.querySelector('#score').innerText = 'Points: ' + score;
-
-            document.querySelector('#answerSection').hidden = true;
-
-            if (questionCount === 5) {
-                saveScore();
-
-                document.querySelector('#npcText').innerText = 'Thanks for playing!';
-                document.querySelector('#question').innerText = '';
-                document.querySelector('#npcButton').hidden = true;
-            }
+            body: JSON.stringify({
+                step: currentStep,
+                choice_index: choiceIndex
+            })
         });
+
+        const data = await response.json();
+        if (!response.ok) {
+            document.querySelector('#result').innerText = data.error || 'Vastauksen tarkistus epäonnistui.';
+            return;
+        }
+
+        if (data.correct) {
+            document.querySelector('#result').innerText = 'Vastasit oikein!';
+            score += data.points;
+        } else {
+            document.querySelector('#result').innerText = 'Vastasit väärin!';
+        }
+
+        questionCount += 1;
+        currentStep += 1;
+        document.querySelector('#score').innerText = 'Points: ' + score;
+
+        if (questionCount === totalQuestionsToPlay) {
+            await saveScore();
+
+            document.querySelector('#npcText').innerText = 'Kiitos pelaamisesta!';
+            document.querySelector('#question').innerText = '';
+            document.querySelector('#result').innerText = 'Peli päättyi! Sait ' + score + ' pistettä!';
+
+            document.querySelector('#npcButton').hidden = true;
+            document.querySelector('#answerSection').hidden = true;
+        }
     });
 });
 
