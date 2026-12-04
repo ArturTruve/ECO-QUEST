@@ -17,6 +17,15 @@ body.game-bg {
     background-repeat: no-repeat;
 }
 
+body.leaderboard-bg {
+    margin: 0;
+    min-height: 100vh;
+    background-image: url("img/leaderboard-bg.png");
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+}
+
 body.how-bg {
     margin: 0;
     min-height: 100vh;
@@ -155,6 +164,10 @@ body.how-bg {
     transition: all 0.25s ease;
     padding: 15px;
     font-weight: bold;
+}
+
+#restart:hover {
+    box-shadow: 0 0 20px rgba(34, 197, 94, 0.7);
 }
 
 /* Vastauskenttä */
@@ -320,9 +333,9 @@ body.how-bg {
     display: none;
 }
 
-/*How to play*/
 
-/*Back to menu*/
+
+/*how to play Back to menu*/
 
 #backToMenu {
     position: fixed;
@@ -339,7 +352,7 @@ body.how-bg {
     font-weight: bold;
 }
 
-#backToMenuGs {
+#backToMenu {
     position: fixed;
     top: 20px;
     left: 20px;
@@ -360,6 +373,121 @@ body.how-bg {
 
 #backToMenu:active {
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+}
+
+#backToMenuGs {
+    position: fixed;
+    top: 20px;
+    left: 20px;
+    color: white;
+    background: linear-gradient(135deg, #22c55e, #15803d);
+    border: 2px solid rgba(255, 255, 255, 0.2);
+    border-radius: 14px;
+    cursor: pointer;
+    box-shadow: 0 6px 15px rgba(0, 0, 0, 0.3);
+    transition: all 0.25s ease;
+    padding: 15px;
+    font-weight: bold;
+}
+
+#backToMenuGs:hover {
+    box-shadow: 0 0 20px rgba(34, 197, 94, 0.7);
+}
+
+#backToMenuGs:active {
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+}
+
+#leaderboardBack {
+    position: fixed;
+    top: 20px;
+    left: 20px;
+    color: white;
+    background: linear-gradient(135deg, #22c55e, #15803d);
+    border: 2px solid rgba(255, 255, 255, 0.2);
+    border-radius: 14px;
+    cursor: pointer;
+    box-shadow: 0 6px 15px rgba(0, 0, 0, 0.3);
+    transition: all 0.25s ease;
+    padding: 15px;
+    font-weight: bold;
+}
+
+#leaderboardBack:hover {
+    box-shadow: 0 0 20px rgba(34, 197, 94, 0.7);
+}
+
+#leaderboardBack:active {
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+}
+
+/*Leaderboard*/
+
+#leaderboardBox {
+    position: absolute;
+    top: 5%;
+    left: 40%;
+    width: 320px;
+    padding: 20px;
+    background: linear-gradient(
+        145deg,
+        #f0ffe5,
+        #d5f5c2
+    );
+    border: 4px solid #388e3c;
+    border-radius: 20px;
+    font-family: Arial, sans-serif;
+    color: #24552b;
+}
+
+/* Leaderboard heading */
+#leaderboardBox h2 {
+    margin: 0 0 18px 0;
+    text-align: center;
+    font-size: 28px;
+    font-weight: bold;
+    color: #ffffff;
+    background: #388e3c;
+    padding: 12px;
+    border-radius: 12px;
+    text-shadow: 1px 2px 2px rgba(0, 0, 0, 0.2);
+}
+
+#leaderboardTable {
+    width: 100%;
+    background: #ffffff;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+#leaderboardTable th {
+    background: #81c784;
+    color: #174d20;
+    padding: 12px 8px;
+    font-size: 15px;
+    text-align: center;
+}
+
+#leaderboardTable td {
+    padding: 11px 8px;
+    text-align: center;
+    font-size: 15px;
+    font-weight: bold;
+    border-bottom: 2px solid #d9efd2;
+}
+
+/* First place */
+#leaderboardTable tbody tr:first-child td {
+    color: #b8860b;
+    font-weight: bold;
+}
+
+#leaderboardEmpty {
+    text-align: center;
+    font-size: 14px;
+    font-style: italic;
+    color: #527b50;
+    margin-top: 15px;
 }
 
 
