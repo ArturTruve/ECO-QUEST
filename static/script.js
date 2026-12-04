@@ -39,7 +39,7 @@ function startGame() {
     document.querySelector('#npcText').innerText = '';
 
     document.querySelector('#npcButton').hidden = false;
-    document.querySelector('#answerSection').hidden = false;
+    document.querySelector('#answerSection').hidden = true;
     document.querySelector('#result').hidden = false;
 
     document.querySelectorAll('.option').forEach(function(btn) {
@@ -97,6 +97,7 @@ document.querySelector('#npcButton').addEventListener('click', function(){
     if(questionIsOpen===false && questionCount<5) {
         
         document.querySelector('#npcText').innerText='Hei! Haluatko vastata kysymyksen?'
+        document.querySelector('#answerSection').hidden = false;
         
         newQuestion();
     }
