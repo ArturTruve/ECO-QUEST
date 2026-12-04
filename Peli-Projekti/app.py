@@ -130,6 +130,6 @@ def add_leaderboard_entry(): # Adds a new leaderboard entry, validating input an
     return jsonify({"entries": top_entries}), 201 # Return the updated leaderboard entries as JSON with 201 Created status
 
 
-# Starts the local Flask development server when app.py is run directly.
+
 if __name__ == "__main__":
-    app.run(host="127.0.0.1", port=5001, debug=True)  # Local dev server
+    app.run(host="127.0.0.1", port=5001, debug=True)
