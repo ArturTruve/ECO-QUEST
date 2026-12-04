@@ -71,25 +71,29 @@ def get_question(step: int):
     }), 200 # Return question and options as JSON.
 
 
-@app.post("/api/answer") # Checks the answer for the given step and returns whether it is correct along with points awarded.
+@app.post("/api/answer")
 def check_answer():
     payload = request.get_json(silent=True)
     if not isinstance(payload, dict):
         return jsonify({"error": "Invalid JSON body"}), 400
 
-    # Extracts step and choice from the payload, validates them, and checks if the answer is correct.
     step = payload.get("step")
-    choice = str(payload.get("choice", "")).strip()
+    choice_index = payload.get("choice_index")
     questions = _get_questions()
 
-    if not isinstance(step, int) or isinstance(step, bool) or step < 0 or step >= len(questions):
+    if isinstance(step, bool) or not isinstance(step, int) or not (0 <= step < len(questions)):
         return jsonify({"error": "Invalid question step"}), 400
 
-    # Validates the choice against the available options for the question.
-    expected = str(questions[step].get("correct", "")).strip()
-    is_correct = choice == expected
+    if isinstance(choice_index, bool) or not isinstance(choice_index, int):
+        return jsonify({"error": "choice_index must be an integer"}), 400
 
-    # Returns whether the answer is correct and the points awarded (5 for correct, 0 for incorrect).
+    expected_index = questions[step].get("correct")
+    is_correct = (
+        not isinstance(expected_index, bool)
+        and isinstance(expected_index, int)
+        and choice_index == expected_index
+    )
+
     return jsonify({
         "correct": is_correct,
         "points": 5 if is_correct else 0,
