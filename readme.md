@@ -27,7 +27,15 @@ Kesken
 
 ## Instructions for running the application
 
-Kesken
+On the main menu screen, you can either peress play, how to play or leaderboard. 
+
+Pressing play, you can answer an NPC's questions and earn points. Once you have answerd 5 questions, you finish the game. 
+
+After the game ends, you land on an end screen, were you can see your total score and can go home or restart the game. 
+
+Clicking the how to play button, shows you what to do in order to get a compleat run. 
+
+Clicking the leaderboard opens a list of the 10 best scores anyone has gotten in the game. 
 ## Short description of the division of work
 
 ### Artur Truve:
