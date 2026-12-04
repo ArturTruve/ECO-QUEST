@@ -199,6 +199,7 @@ document.querySelector('#leaderboard').addEventListener('click', function() {
     document.querySelector('#menu').hidden=true;
     document.querySelector('#leaderboardScreen').hidden=false;
 
+    document.body.classList.add('leaderboard-bg');
     loadLeaderboard();
 });
 
@@ -207,6 +208,8 @@ document.querySelector('#leaderboard').addEventListener('click', function() {
 document.querySelector('#leaderboardBack').addEventListener('click', function(){
     document.querySelector('#leaderboardScreen').hidden=true;
     document.querySelector('#menu').hidden=false;
+
+    document.body.classList.remove('leaderboard-bg');
 });
 
 //Haku leaderboard Flaskilta
