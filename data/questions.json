@@ -1,27 +1,27 @@
 [
   {
-    "question": "Mikä on Suomen pääkaupunki?",
-    "options": ["Helsinki", "Tampere", "Turku"],
-    "correct": "Helsinki"
+    "question": "What is the most polluting?",
+    "options": ["Helsinki", "Cement production", "Burning fossil fuels"],
+    "correct": 2
   },
   {
-    "question": "Kuinka monta päivää on karkausvuodessa?",
-    "options": ["364", "365", "366"],
-    "correct": "366"
+    "question": "How much plastic is produced every year?",
+    "options": ["400 million tonnes", "1 million tonnes", "100 million tonnes"],
+    "correct": 0
   },
   {
-    "question": "Mikä planeetta on lähimpänä Aurinkoa?",
-    "options": ["Venus", "Merkurius", "Mars"],
-    "correct": "Merkurius"
+    "question": "How much renewable energy was produced in 2025?",
+    "options": ["42.0 trillion kWh", "6.9 trillion kWh", "10.6 trillion kWh"],
+    "correct": 2
   },
   {
-    "question": "Mikä kieli toimii selaimessa yhdessä HTML:n ja CSS:n kanssa?",
-    "options": ["Python", "JavaScript", "C++"],
-    "correct": "JavaScript"
+    "question": "How much plastic was dumped into the ocean in 2025?",
+    "options": ["Under 1.7 million tonnes", "Between 1.7 and 11 million tonnes", "Over 11 million tonnes"],
+    "correct": 1
   },
   {
-    "question": "Mikä on veden kemiallinen kaava?",
-    "options": ["CO2", "H2O", "O2"],
-    "correct": "H2O"
+    "question": "how much of the world's energy production is renewable?",
+    "options": ["25%", "34%", "60%"],
+    "correct": 1
   }
 ]
