@@ -7,25 +7,6 @@ let randomNumber=0;
 let questionCount=0;
 let playerName = '';
 
-const pointsPerAnswer=5;
-
-//Kysymykset
-const question = [
-    'Kysymys1',
-    'Kysymys2',
-    'Kysymys3',
-    'Kysymys4',
-    'Kysymys5',
-];
-
-//vastaukset
-const answer =[
-    'Vastaus1',
-    'Vastaus2',
-    'Vastaus3',
-    'Vastaus4',
-    'Vastaus5',
-];
 
 //Flaskin tarkistus ennen JSONIN tallentamista
 function saveScore() {
@@ -56,8 +37,7 @@ function startGame() {
 
     //game-button
     document.querySelector('#npcButton').hidden = false;
-    document.querySelector('#answerSection').hidden = false;
-    document.querySelector('#send').hidden = false;
+    document.querySelector('#answerSection').hidden = true;
     document.querySelector('#result').hidden = false;
 
 }
@@ -104,20 +84,6 @@ document.querySelector('#backToMenuGs').addEventListener('click', function() {
     document.body.classList.remove('game-bg');
 });   
 
-document.querySelector('#HowToPlay').addEventListener('click', function() {
-    document.querySelector('#menu').hidden = true;
-    document.querySelector('#howToPlayScreen').hidden = false;
-
-    document.body.classList.add('how-bg');
-});
-
-//Back to menu
-document.querySelector('#backToMenu').addEventListener('click', function() {
-    document.querySelector('#howToPlayScreen').hidden = true;
-    document.querySelector('#menu').hidden = false;
-
-    document.body.classList.remove('how-bg');
-});
 
 //NPC-Button
 document.querySelector('#npcButton').addEventListener('click', function(){
@@ -132,66 +98,80 @@ document.querySelector('#npcButton').addEventListener('click', function(){
 
 //Arvotaan uusi kysymys pelaajalle
 function newQuestion() {
-    randomNumber=Math.random()*question.length;
 
-    //arpoo yhden kysymyksen viidestä ja muuttaa desimaaliluku kokonaisluvuksi
-    if(randomNumber<1) {
-        randomNumber=0; 
-    }else if (randomNumber<2){
-        randomNumber=1;
-    } else if(randomNumber<3){
-        randomNumber=2;
-    }else if(randomNumber<4){
-        randomNumber=3;
-    }else{
-        randomNumber=4;
-    }
+    randomNumber = questionCount;
 
-    document.querySelector('#question').innerText=question[randomNumber];
-    
-    document.querySelector('#answer').value='';
-    
-    document.querySelector('#result').innerText='';
+    fetch('/api/question/' + randomNumber)
+    .then(function(response) {
+        return response.json();
+    })
+    .then(function(data) {
 
-    questionIsOpen=true;
+        document.querySelector('#question').innerText = data.question;
+
+        const buttons = document.querySelectorAll('.option');
+
+        buttons[0].innerText = data.options[0];
+        buttons[1].innerText = data.options[1];
+        buttons[2].innerText = data.options[2];
+
+        document.querySelector('#answerSection').hidden = false;
+
+        questionIsOpen = true;
+    });
 }
 
-// Katsotaan, menikö kysymys oikein, jos meni saat pisteet, jos ei et saa
 document.querySelectorAll('.option').forEach(function(button) {
+
     button.addEventListener('click', function() {
 
         if (questionIsOpen === false) {
             return;
         }
 
-        const playerAnswer = button.innerText;
-
-        if (playerAnswer === answer[randomNumber]) {
-            document.querySelector('#result').innerText = 'Vastasit oikein!';
-            score = score + pointsPerAnswer;
-        } else {
-            document.querySelector('#result').innerText = 'Vastasit väärin!';
-        }
-
-        questionCount = questionCount + 1;
-
-        document.querySelector('#score').innerText = 'Pisteet: ' + score;
-
         questionIsOpen = false;
 
-        if (questionCount === 5) {
+        const data = {
+            step: randomNumber,
+            choice: button.innerText
+        };
 
-            saveScore();
+        fetch('/api/answer', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(data)
+        })
+        .then(function(response) {
+            return response.json();
+        })
+        .then(function(result) {
 
-            document.querySelector('#npcText').innerText = 'Kiitos pelaamisesta!';
-            document.querySelector('#question').innerText = '';
-            document.querySelector('#result').innerText = 'Peli päättyi! Sait ' + score + ' pistettä!';
+            if (result.correct === true) {
+                document.querySelector('#result').innerText = 'Correct answer!';
+            } else {
+                document.querySelector('#result').innerText = 'Incorrect answer!';
+            }
 
-            document.querySelector('#npcButton').hidden = true;
+            score = score + result.points;
+            questionCount = questionCount + 1;
+
+            document.querySelector('#score').innerText = 'Points: ' + score;
+
             document.querySelector('#answerSection').hidden = true;
-        }
+
+            if (questionCount === 5) {
+                saveScore();
+
+                document.querySelector('#npcText').innerText = 'Thanks for playing!';
+                document.querySelector('#question').innerText = '';
+                document.querySelector('#npcButton').hidden = true;
+            }
+        });
     });
 });
+
 
 //LEADERBOARD-BUTTON
 
