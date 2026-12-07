@@ -96,7 +96,7 @@ document.querySelector('#npcButton').addEventListener('click', function(){
     
     if(questionIsOpen===false && questionCount<5) {
         
-        document.querySelector('#npcText').innerText='Hei! Haluatko vastata kysymyksen?'
+        document.querySelector('#npcText').innerText='Hey! Would you like to answer some questions?'
         document.querySelector('#answerSection').hidden = false;
         
         newQuestion();
@@ -175,9 +175,9 @@ document.querySelectorAll('.option').forEach(function(button) {
         if (questionCount === totalQuestionsToPlay) {
             await saveScore();
 
-            document.querySelector('#npcText').innerText = 'Kiitos pelaamisesta!';
+            document.querySelector('#npcText').innerText = 'Thank you for playing!';
             document.querySelector('#question').innerText = '';
-            document.querySelector('#result').innerText = 'Peli päättyi! Sait ' + score + ' pistettä!';
+            document.querySelector('#result').innerText = 'Well done! You scored ' + score + ' points!';
 
             document.querySelector('#npcButton').hidden = true;
             document.querySelector('#answerSection').hidden = true;
