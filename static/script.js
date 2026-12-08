@@ -66,6 +66,10 @@ document.querySelector('#playButton').addEventListener('click', function() {
     startGame();
 });
 
+document.querySelector('#restart').addEventListener('click', function() {
+    startGame();
+});
+
 //"How to play" button
 
 document.querySelector('#HowToPlay').addEventListener('click', function() {
@@ -94,9 +98,11 @@ document.querySelector('#backToMenuGs').addEventListener('click', function() {
 //NPC-Button
 document.querySelector('#npcButton').addEventListener('click', function(){
     
-    if(questionIsOpen===false && questionCount<5) {
-        
-        document.querySelector('#npcText').innerText='Hei! Haluatko vastata kysymyksen?'
+    if(questionIsOpen===false && questionCount<totalQuestionsToPlay) {
+
+        if(questionCount===0) {
+            document.querySelector('#npcText').innerText='Hey, would you like to answer a question?';
+        }
         document.querySelector('#answerSection').hidden = false;
         
         newQuestion();
@@ -162,22 +168,24 @@ document.querySelectorAll('.option').forEach(function(button) {
         }
 
         if (data.correct) {
-            document.querySelector('#result').innerText = 'Vastasit oikein!';
+            document.querySelector('#result').innerText = 'Your answer is correct!';
             score += data.points;
         } else {
-            document.querySelector('#result').innerText = 'Vastasit väärin!';
+            document.querySelector('#result').innerText = 'Your answer is inccorect!';
         }
 
         questionCount += 1;
         currentStep += 1;
         document.querySelector('#score').innerText = 'Points: ' + score;
+        //Poistaa NPC:n tervehdys ensimmäisen vastauksen jälkeen
+        document.querySelector('#npcText').innerText = '';
 
         if (questionCount === totalQuestionsToPlay) {
             await saveScore();
 
-            document.querySelector('#npcText').innerText = 'Kiitos pelaamisesta!';
+            document.querySelector('#npcText').innerText = 'Thanks for playing the game!';
             document.querySelector('#question').innerText = '';
-            document.querySelector('#result').innerText = 'Peli päättyi! Sait ' + score + ' pistettä!';
+            document.querySelector('#result').innerText = 'Game is over! You got ' + score + ' points!';
 
             document.querySelector('#npcButton').hidden = true;
             document.querySelector('#answerSection').hidden = true;
@@ -239,5 +247,5 @@ function loadLeaderboard() {
         });
 }
 
-console.log('Peli alkaa!');
-console.log('Pisteet:' + score);
+console.log('Game start!');
+console.log('Points:' + score);
