@@ -17,7 +17,7 @@ DEFAULT_QUESTIONS = []
 DEFAULT_LEADERBOARD = []
 
 
-# Creates a Flask app with static folder and URL path, and a lock for thread-safe JSON file access.
+# Creates a Flask app with static folder and URL path.
 app = Flask(__name__, static_folder="static", static_url_path="/static")
 
 
