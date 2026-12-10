@@ -36,7 +36,7 @@ function startGame() {
     document.querySelector('#score').innerText = 'Points: 0';
     document.querySelector('#question').innerText = '';
     document.querySelector('#result').innerText = '';
-    document.querySelector('#npcText').innerText = '';
+    document.querySelector('#npcText').innerText = 'Hello ' + playerName + '!';
 
     document.querySelector('#npcButton').hidden = false;
     document.querySelector('#answerSection').hidden = true;
