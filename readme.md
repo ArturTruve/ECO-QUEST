@@ -14,10 +14,9 @@ Eco Quest is a web based learning game, where the player hopefully learns someth
 The players goal is to get onto the leaderboard, by answering questions given by an NPC. 
 ## Features
 
-- 
-- 
-- 
-Kesken
+- Frontend gets questions, options and answers form flask
+- Player name and score saved by flask to JSON
+- Frontend gets leaderboard content from flaks
 ## Tech Stack
 
 **Client:** HTML, CSS, JavaScript
